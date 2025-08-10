@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Welcome</title>
+    {% load static %}
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            let remainingSeconds = parseInt(document.getElementById('expiry-seconds').textContent);
+
+            function updateTimer() {
+                if (remainingSeconds <= 0) {
+                    window.location.href = "/login/"; 
+                    return;
+                }
+
+                let hours = Math.floor(remainingSeconds / 3600);
+                let minutes = Math.floor((remainingSeconds % 3600) / 60);
+                let seconds = remainingSeconds % 60;
+
+                document.getElementById("timer").innerText =
+                    `Time remaining: ${hours}h ${minutes}m ${seconds}s`;
+
+                remainingSeconds--;
+                setTimeout(updateTimer, 1000);
+            }
+
+            updateTimer();
+        });
+    </script>
+</head>
+<body>
+    <h1>Welcome, {{ request.user.username }}!</h1>
+    <p>{{ message }}</p>
+
+    <p id="timer"></p>
+
+    <script id="expiry-seconds" type="application/json">
+        {{ expiry_seconds|default:0 }}
+    </script>
+</body>
+</html>

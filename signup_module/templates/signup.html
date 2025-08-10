@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Easy Sign Up</title>
+</head>
+<body>
+<h2>Sign Up</h2>
+<form id="signup-form">
+  <input type="text" name="first_name" placeholder="First Name" required><br>
+  <input type="text" name="last_name" placeholder="Last Name" required><br>
+  <input type="text" name="username" placeholder="Username" required><br>
+  <input type="email" name="email" placeholder="Email" required><br>
+  <input type="password" name="password1" placeholder="Password" required><br>
+  <input type="password" name="password2" placeholder="Confirm Password" required><br>
+  <!-- <label><input type="checkbox" name="remember_me"> Remember Me</label><br> -->
+  <button type="submit">Sign Up</button>
+</form>
+<p id="msg"></p>
+<script>
+document.getElementById('signup-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const form = e.target;
+  const data = {
+    first_name: form.first_name.value,
+    last_name: form.last_name.value,
+    username: form.username.value,
+    email: form.email.value,
+    password1: form.password1.value,
+    password2: form.password2.value,
+    // remember_me: form.remember_me.checkeds
+    // remember_me: form.remember_me.checked
+
+  };
+
+  const response = await fetch('http://127.0.0.1:8000/api/signup/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+    credentials: 'include'
+  });
+
+  const result = await response.json();
+  if (result.redirect_url) {
+    window.location.href = result.redirect_url; 
+  } else {
+    document.getElementById('msg').innerText = JSON.stringify(result.errors);
+  }
+});
+</script>
+
+</body>
+</html>

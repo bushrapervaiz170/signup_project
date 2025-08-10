@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login</title>
+</head>
+<body>
+<h2>Login</h2>
+
+<form id="login-form">
+    {% csrf_token %}
+    <input type="text" name="username" placeholder="Username" required><br>
+    <input type="password" name="password" placeholder="Password" required><br>
+
+    <label>
+      <input type="checkbox" name="remember_me">
+      Remember Me
+    </label><br>
+
+    <button type="submit">Login</button>
+</form>
+
+<p id="msg" style="color:red;"></p>
+
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+document.getElementById('login-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const form = e.target;
+    const data = {
+        username: form.username.value,
+        password: form.password.value,
+        remember_me: form.remember_me.checked 
+    };
+
+    const csrftoken = getCookie('csrftoken');
+
+    const response = await fetch('/login/submit/', {
+        method: 'POST',
+        headers: { 
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrftoken 
+        },
+        body: JSON.stringify(data),
+        credentials: 'include'
+    });
+
+    const result = await response.json();
+
+    if (result.redirect_url) {
+        window.location.href = result.redirect_url;
+    } else if (result.errors) {
+        document.getElementById('msg').innerText = JSON.stringify(result.errors);
+    }
+});
+</script>
+
+</body>
+</html>
